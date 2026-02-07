@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Tracking Demo (With Consent)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            text-align: center;
+        }
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+    <!-- Include Google Maps API for displaying the location on a map (optional, requires an API key) -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap" async defer></script>
+</head>
+<body>
+    <h1>Consent-Based Location Demo</h1>
+    <p>This website requests your location with your permission. Enter your phone number for demo purposes (not used for tracking).</p>
+    
+    <form id="userForm">
+        <label for="phoneNumber">Phone Number (for verification):</label>
+        <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="e.g., +1234567890" required>
+        <button type="submit">Submit and Get Location</button>
+    </form>
+    
+    <div id="locationOutput">
+        <h2>Your Location:</h2>
+        <p id="latitude"></p>
+        <p id="longitude"></p>
+        <div id="map"></div> <!-- This will show a map if Google Maps is set up -->
+        <p class="error" id="errorMessage"></p>
+    </div>
+
+    <script>
+        // Function to handle geolocation
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, showError, {
+                    enableHighAccuracy: true, // For more accurate results
+                    timeout: 5000, // 5 seconds timeout
+                    maximumAge: 0 // Don't use cached location
+                });
+            } else {
+                document.getElementById('errorMessage').innerText = "Geolocation is not supported by your browser.";
+            }
+        }
+
+        function showPosition(position) {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            
+            document.getElementById('latitude').innerText = "Latitude: " + latitude;
+            document.getElementById('longitude').innerText = "Longitude: " + longitude;
+            
+            // Optional: Display on Google Maps
+            initMap(latitude, longitude);
+        }
+
+        function showError(error) {
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    document.getElementById('errorMessage').innerText = "User denied the request for Geolocation.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    document.getElementById('errorMessage').innerText = "Location information is unavailable.";
+                    break;
+                case error.TIMEOUT:
+                    document.getElementById('errorMessage').innerText = "The request to get user location timed out.";
+                    break;
+                case error.UNKNOWN_ERROR:
+                    document.getElementById('errorMessage').innerText = "An unknown error occurred.";
+                    break;
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('userForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent actual form submission
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            
+            // In a real app, you might verify the phone number here (e.g., via an API), but we're not doing that.
+            alert("Phone number entered: " + phoneNumber + ". Now requesting location...");
+            
+            getLocation(); // Request location after form submit
+        });
+
+        // Google Maps initialization (replace 'YOUR_GOOGLE_MAPS_API_KEY' with your actual key)
+        function initMap(lat, lng) {
+            if (!lat || !lng) return; // Ensure coordinates are provided
+            const mapOptions = {
+                center: { lat: lat, lng: lng },
+                zoom: 15
+            };
+            const map = new google.maps.Map(document.getElementById('map'), mapOptions);
+            
+            // Add a marker for the location
+            const marker = new google.maps.Marker({
+                position: { lat: lat, lng: lng },
+                map: map,
+                title: "Your location"
+            });
+        }
+    </script>
+</body>
+</html>
